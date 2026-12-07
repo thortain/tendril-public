@@ -1,0 +1,42 @@
+# Runtime secrets and state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+state/
+spool/
+runtime/
+artifacts/private/
+
+# Build output and local tooling
+bin/
+dist/
+build/
+coverage/
+*.exe
+*.msi
+*.apk
+*.test
+*.out
+*.log
+obj/
+.work/
+.tmp/
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
+
+# Generated Windows icon and version resources
+cmd/*/resources_windows_*.syso

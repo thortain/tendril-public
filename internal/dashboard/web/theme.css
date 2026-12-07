@@ -1,0 +1,53 @@
+/* Shared desktop/browser appearance. Light colors remain in style.css. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101815;
+  --panel: #19241f;
+  --text: #e5eee8;
+  --muted: #a5b7ac;
+  --border: #34483c;
+  --green: #9bd9b7;
+  --mint: #253e30;
+  --danger: #ffb4a9;
+  --amber: #f0cb8a;
+}
+:root[data-theme="light"] { color-scheme: light; }
+#session-gate { width: min(380px, 90vw); padding: 24px; }
+#session-gate h2 { margin: 0 0 12px; }
+#session-gate p:empty { display: none; }
+html #session-gate::backdrop { background: var(--bg); }
+[data-theme="dark"] .sidebar { background: #102d22; border-right: 1px solid #2c4536; }
+[data-theme="dark"] .nav-item.active { background: #2a4937; color: #d6f4e0; }
+[data-theme="dark"] :is(.topbar, .stats-grid, .device-list, .panel, .secondary,
+  .search-field, .capability, input, select, textarea, dialog, .dialog-heading,
+  .dialog-footer, .skip-link) { background: var(--panel); color: var(--text); border-color: var(--border); }
+[data-theme="dark"] :is(.secondary:hover:not(:disabled), .ghost:hover,
+  .stat-card:hover, .jobs-table tbody tr:hover, .file-list tr:hover) { background: #24392c; }
+[data-theme="dark"] .primary { background: #2d7252; color: #fff; }
+[data-theme="dark"] .primary:hover:not(:disabled) { background: #348460; }
+[data-theme="dark"] :is(.connection, .stat-label, .stat-foot, .device-table-head,
+  .route-tag, .jobs-table th, .job-id, .workspace-footer, label, .disclosure summary,
+  .empty-state h3, .operation-icon, .breadcrumb > span) { color: var(--muted); }
+[data-theme="dark"] :is(.text-button:hover, .device-name-button:hover) { color: #c2f1d4; }
+[data-theme="dark"] :is(.count-label, .device-icon, .target-identity, .job-message) {
+  background: #24392c; color: #c0d9c8; border-color: var(--border);
+}
+[data-theme="dark"] :is(.device-action-card, .device-diagnostic-output,
+  .device-expanded, .jobs-table th) { background: #142019; }
+[data-theme="dark"] .device-diagnostic-card h4 { background: #24392c; }
+[data-theme="dark"] :is(.device-recent-row, .route-tag, .jobs-table td,
+  .jobs-table th, .file-list td) { border-color: var(--border); }
+[data-theme="dark"] .badge { background: #2c3932; color: #c2d0c6; }
+[data-theme="dark"] :is(.badge.online, .badge.succeeded) { background: #234932; color: #b0e9c1; }
+[data-theme="dark"] :is(.badge.running, .badge.accepted, .badge.starting, .badge.queued) {
+  background: #233b53; color: #bbd8ff;
+}
+[data-theme="dark"] :is(.badge.failed, .badge.revoked, .danger, .inline-error,
+  .job-error, .danger-button, .session-close) { background: #432925; color: #ffc0b6; border-color: #80504a; }
+[data-theme="dark"] :is(.badge.outcome_unknown, .badge.timed_out, .badge.expired,
+  .warning, .job-message.warning) { background: #42351f; color: #f4d298; border-color: #796341; }
+[data-theme="dark"] :is(input, textarea)::placeholder { color: #a0b4a6; }
+[data-theme="dark"] dialog { box-shadow: 0 20px 80px #0008; }
+[data-theme="dark"] dialog::backdrop { background: #050b09b3; }
+[data-theme="dark"] :focus-visible { outline-color: #a1e2bc; }
+@media (max-width: 560px) { #theme-toggle { padding-inline: 8px; } }

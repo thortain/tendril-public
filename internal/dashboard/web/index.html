@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#173e32" />
+    <title>Tendril · Devices</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/theme.css" />
+    <script src="/theme.js"></script>
+    <script src="/update-progress.js" defer></script>
+    <script src="/app.js" defer></script>
+    <script src="/devices.js" defer></script>
+    <script src="/notifications.js" defer></script>
+    <script src="/diagnostics.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to workspace</a>
+    <svg
+      class="icon-library"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </symbol>
+      <symbol id="i-device" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="13" rx="2" />
+        <path d="M8 21h8m-4-4v4" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24">
+        <rect x="6" y="2" width="12" height="20" rx="3" />
+        <path d="M10 5h4m-3 14h2" />
+      </symbol>
+      <symbol id="i-jobs" viewBox="0 0 24 24">
+        <path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01" />
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24">
+        <path
+          d="M3 7V5a2 2 0 0 1 2-2h5l3 4h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
+        />
+      </symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24">
+        <path d="m4 5 6 7-6 7m9 0h7" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14m-6-6 6 6-6 6" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 8A9 9 0 1 0 21 13M20 3v5h-5" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M6 18 18 6" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12 4 4L19 6" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="m12 3 10 18H2L12 3Zm0 6v5m0 3h.01" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 13h8m-8 4h6" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path
+          d="m9 15 6-6m-5-4 2-2a5 5 0 0 1 7 7l-2 2M7 12l-2 2a5 5 0 0 0 7 7l2-2"
+        />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10m-6-7a9 9 0 1 0 12 0"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5 16h14l-2-4V9a5 5 0 0 0-10 0v3l-2 4Zm5 4h4"/></symbol>
+      <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+    </svg>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#devices" aria-label="Tendril devices"
+          ><img src="tendril-logo.png" alt="" width="42" height="42" /><span
+            >Tendril</span
+          ></a
+        >
+        <nav class="nav-list">
+          <a
+            class="nav-item active"
+            href="#devices"
+            data-nav="devices"
+            aria-current="page"
+            ><svg><use href="#i-device" /></svg><span>Devices</span
+            ><span id="nav-device-count" class="nav-count">—</span></a
+          >
+          <a class="nav-item" href="#jobs" data-nav="jobs"
+            ><svg><use href="#i-jobs" /></svg><span>Job history</span
+            ><span id="nav-job-count" class="nav-count">—</span></a
+          >
+          <a class="nav-item" href="#files" data-nav="files"
+            ><svg><use href="#i-folder" /></svg><span>Files</span></a
+          >
+          <a class="nav-item" href="#live" data-nav="live"
+            ><svg><use href="#i-terminal" /></svg><span>Live activity</span></a
+          >
+          <a class="nav-item" href="#diagnostics" data-nav="diagnostics"><svg><use href="#i-alert" /></svg><span>Diagnostics</span></a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="local-badge">
+            <span class="status-dot"></span>Local workspace
+          </div>
+        </div>
+      </aside>
+      <div class="workspace">
+        <header class="topbar">
+          <div class="breadcrumb">
+            Workspace <span>/</span
+            ><strong id="breadcrumb-view">Devices</strong>
+          </div>
+          <div class="topbar-actions">
+            <button class="button ghost" id="sign-out" type="button" hidden>Sign out</button>
+            <button class="button ghost icon-button" id="theme-toggle" type="button" aria-label="Use light theme" title="Use light theme"><svg aria-hidden="true"><use href="#i-sun" /></svg></button>
+            <span class="connection" id="connection" role="status"
+              ><span class="status-dot"></span
+              ><span id="connection-label">Connecting</span></span
+            ><button
+              class="button ghost icon-button"
+              id="refresh-button"
+              aria-label="Refresh workspace"
+              title="Refresh workspace"
+            >
+              <svg><use href="#i-refresh" /></svg>
+            </button>
+          </div>
+        </header>
+        <main id="main" tabindex="-1">
+          <div class="page-heading">
+            <div>
+              <h1 id="page-title">Devices</h1>
+            </div>
+            <button class="button primary" id="open-command">
+              <svg><use href="#i-terminal" /></svg>Run command
+            </button>
+          </div>
+          <div id="connection-error" class="notice danger" role="alert" hidden>
+            <div>
+              <strong>Workspace unavailable</strong>
+              <p id="connection-error-text"></p>
+            </div>
+            <button class="button secondary" id="reconnect-button">
+              Reconnect
+            </button>
+          </div>
+          <div
+            id="submission-recovery"
+            class="notice warning"
+            role="alert"
+            hidden
+          >
+            <div>
+              <strong>Submission outcome is uncertain</strong>
+              <p id="recovery-message"></p>
+              <code id="recovery-request-id"></code>
+              <p class="muted">
+                Keep this page open. Retry sends the exact same request and
+                cannot intentionally create a second job.
+              </p>
+            </div>
+            <div class="recovery-actions">
+              <button class="button primary" id="retry-submission">
+                Retry same request</button
+              ><button class="button secondary" id="download-request">
+                Save recovery request
+              </button>
+            </div>
+          </div>
+
+          <section
+            class="stats-grid"
+            id="summary-section"
+            aria-label="Workspace summary"
+          >
+            <button class="stat-card" id="summary-online">
+              <span class="stat-label"
+                ><span class="status-dot"></span>Online routes</span
+              ><span class="stat-value" id="stat-online">—</span
+              ><span class="stat-foot" id="stat-online-detail"
+                >Connecting…</span
+              >
+            </button>
+            <button class="stat-card" id="summary-active">
+              <span class="stat-label">Active jobs</span
+              ><span class="stat-value" id="stat-active">—</span>
+            </button>
+            <button class="stat-card" id="summary-succeeded">
+              <span class="stat-label">Completed</span
+              ><span class="stat-value" id="stat-succeeded">—</span>
+            </button>
+            <button class="stat-card" id="summary-attention">
+              <span class="stat-label">Needs attention</span
+              ><span class="stat-value" id="stat-attention">—</span>
+            </button>
+          </section>
+          <section
+            class="section"
+            id="devices-section"
+            aria-labelledby="devices-title"
+          >
+            <div class="inventory-toolbar">
+              <div class="section-title-row">
+                <h2 id="devices-title">Devices</h2>
+                <span class="count-label" id="route-count">—</span>
+              </div>
+              <div class="inventory-filters">
+                <label class="search-field"
+                  ><svg><use href="#i-device" /></svg
+                  ><span class="sr-only">Search devices</span
+                  ><input
+                    id="device-search"
+                    type="search"
+                    placeholder="Search devices…"
+                    autocomplete="off" /></label
+                ><label
+                  ><span class="sr-only">Device availability</span
+                  ><select id="device-status">
+                    <option value="">All routes</option>
+                    <option value="online">Online</option>
+                    <option value="offline">Offline</option>
+                    <option value="revoked">Revoked</option>
+                  </select></label
+                >
+              </div>
+            </div>
+            <div class="device-table-head" aria-hidden="true">
+              <span>Device</span><span>Connection</span
+              ><span>Execution account</span><span>Actions</span>
+            </div>
+            <div id="device-list" class="device-list">
+              <div class="empty-state">
+                <svg><use href="#i-device" /></svg>
+                <h3>Connecting to your devices</h3>
+                <p>Your enrolled devices will appear here.</p>
+              </div>
+            </div>
+            <p class="section-note">
+              Each row is a connection route. Android’s Termux and ADB routes
+              use different accounts.
+            </p>
+          </section>
+          <section
+            class="section"
+            id="jobs-section"
+            hidden
+            aria-labelledby="jobs-title"
+          >
+            <div class="section-heading">
+              <div class="section-title-row">
+                <h2 id="jobs-title">Job history</h2>
+                <span class="count-label" id="job-total">—</span>
+              </div>
+              <span class="section-caption" id="last-updated"
+                >Waiting for a first update</span
+              >
+            </div>
+            <div class="panel jobs-panel">
+              <div class="filters">
+                <label class="filter-label"
+                  >Device<select id="jobs-device">
+                    <option value="">All devices</option>
+                  </select></label
+                ><label class="filter-label"
+                  >Route<select id="jobs-route">
+                    <option value="">All routes</option>
+                  </select></label
+                ><label class="filter-label"
+                  >State<select id="jobs-state">
+                    <option value="">All states</option>
+                    <option value="active">Active jobs</option>
+                    <option value="queued">Queued</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="starting">Starting</option>
+                    <option value="running">Running</option>
+                    <option value="succeeded">Succeeded</option>
+                    <option value="failed">Failed</option>
+                    <option value="cancelled">Cancelled</option>
+                    <option value="timed_out">Timed out</option>
+                    <option value="expired">Expired</option>
+                    <option value="outcome_unknown">Outcome unknown</option>
+                  </select></label
+                ><button class="text-button" id="clear-filters">
+                  Clear filters
+                </button>
+              </div>
+              <div class="table-scroll">
+                <table class="jobs-table">
+                  <thead>
+                    <tr>
+                      <th>Operation</th>
+                      <th>Device / route</th>
+                      <th>State</th>
+                      <th>Started</th>
+                      <th aria-label="Open job"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="jobs-body"></tbody>
+                </table>
+              </div>
+              <div id="jobs-empty" class="empty-state compact" hidden>
+                <svg><use href="#i-jobs" /></svg>
+                <h3>No jobs in this view</h3>
+                <p>
+                  Completed commands and file operations appear here. Try
+                  clearing your filters.
+                </p>
+              </div>
+              <div class="pagination">
+                <span id="page-range">Loading jobs…</span>
+                <div>
+                  <button class="button secondary small" id="page-previous">
+                    Previous</button
+                  ><button class="button secondary small" id="page-next">
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="section"
+            id="files-section"
+            aria-labelledby="files-title"
+            hidden
+          >
+            <h2 id="files-title" class="sr-only">Remote files</h2>
+            <div class="panel file-toolbar">
+              <div class="file-target-field">
+                <label for="file-target">Device and route</label
+                ><select id="file-target">
+                  <option value="">Choose a device</option>
+                </select>
+              </div>
+              <div id="file-identity" class="target-identity muted">
+                Choose a device to get started.
+              </div>
+              <div class="path-bar">
+                <div class="file-history-controls" role="group" aria-label="Folder navigation">
+                <button class="button secondary" id="file-back" title="Back" aria-label="Back" disabled>←</button>
+                <button class="button secondary" id="file-forward" title="Forward" aria-label="Forward" disabled>→</button>
+                <button
+                  class="button secondary icon-button"
+                  id="file-up"
+                  title="Parent directory"
+                  aria-label="Parent directory"
+                >
+                  ↑</button>
+                </div>
+                <label class="path-input"
+                  ><span class="sr-only">Absolute path</span
+                  ><input
+                    id="file-path"
+                    type="text"
+                    spellcheck="false"
+                    autocomplete="off"
+                    placeholder="Enter a folder or file path" /></label
+                ><button class="button primary" id="file-list">Open</button>
+              </div>
+              <div class="file-location-row" role="group" aria-label="Starting locations">
+                <button class="button secondary small" id="file-home">Account home</button>
+                <div id="file-locations" class="file-locations"></div>
+              </div>
+              <details class="info-disclosure"><summary aria-label="File location information" title="File location information"><svg aria-hidden="true"><use href="#i-info" /></svg></summary><div class="info-body"><p id="file-home-hint" class="form-help file-home-hint"></p></div></details>
+              <nav id="file-breadcrumbs" class="file-breadcrumbs" aria-label="Last successful folder" hidden></nav>
+              <div class="file-actions">
+                <button class="button secondary small" id="file-read">
+                  Read</button
+                ><button class="button secondary small" id="file-stat">
+                  Info</button
+                ><button class="button secondary small" id="file-new">
+                  <svg><use href="#i-file" /></svg>New file</button
+                ><span class="muted">Text files up to 256 KiB</span>
+              </div>
+              <div
+                id="file-error"
+                class="inline-error"
+                role="alert"
+                hidden
+              ></div>
+            </div>
+            <section
+              class="panel file-editor"
+              id="file-editor"
+              hidden
+              aria-labelledby="write-title"
+            >
+              <div class="file-result-heading">
+                <h3 id="write-title">Write a text file</h3>
+                <button class="text-button" id="file-editor-close">
+                  Close editor
+                </button>
+              </div>
+              <div class="file-editor-body">
+                <p class="form-help">
+                  Writes use the device and absolute path above. Include the
+                  filename in the path.
+                </p>
+                <label for="file-content">File content</label
+                ><textarea
+                  id="file-content"
+                  rows="8"
+                  spellcheck="false"
+                  placeholder="Enter UTF-8 text…"
+                ></textarea>
+                <div class="editor-footer">
+                  <div>
+                    <label for="file-write-mode">Write behavior</label
+                    ><select id="file-write-mode">
+                      <option value="create">
+                        Create new · preserve existing files
+                      </option>
+                      <option value="replace">Replace existing file</option>
+                    </select>
+                  </div>
+                  <button class="button primary" id="file-write">
+                    Write file
+                  </button>
+                </div>
+                <details class="info-disclosure"><summary aria-label="File write information" title="File write information"><svg aria-hidden="true"><use href="#i-info" /></svg></summary><div class="info-body"><p id="write-mode-hint" class="form-help">
+                  Existing files are preserved in create mode.
+                </p></div></details>
+              </div>
+            </section>
+            <div class="panel file-result-panel">
+              <div class="file-result-heading">
+                <h3>Contents</h3>
+                <button class="text-button" id="file-open-job" hidden>
+                  View job details ↗
+                </button>
+              </div>
+              <div id="file-result" class="file-result" tabindex="-1">
+                <div class="empty-state">
+                  <svg><use href="#i-folder" /></svg>
+                  <h3>Browse your device</h3>
+
+                </div>
+              </div>
+            </div>
+          </section>
+          <section
+            class="section"
+            id="transfers-section"
+            aria-labelledby="transfers-title"
+            hidden
+          >
+            <div class="section-heading">
+              <div class="section-title-row">
+                <h2 id="transfers-title">File transfers</h2>
+                <span class="count-label" id="transfer-count">—</span>
+              </div>
+            </div>
+            <div class="panel live-panel" id="transfer-list"></div>
+            <p class="section-note">
+              Monitor transfers started by an agent or the CLI.
+            </p>
+          </section>
+          <section
+            class="section"
+            id="sessions-section"
+            aria-labelledby="sessions-title"
+            hidden
+          >
+            <div class="section-heading">
+              <div class="section-title-row">
+                <h2 id="sessions-title">Terminal sessions</h2>
+                <span class="count-label" id="session-count">—</span>
+              </div>
+            </div>
+            <div class="panel live-panel" id="session-list"></div>
+            <p class="section-note">
+              Sessions are started by an agent or the CLI. Close a session here
+              to end its shell.
+            </p>
+          </section>
+          <section class="section" id="diagnostics-section" aria-label="Diagnostics" hidden>
+            <div class="panel diagnostic-panel" id="controller-update-panel" hidden>
+              <div class="section-heading"><h2>Broker</h2><button type="button" class="button primary" id="controller-update"><svg aria-hidden="true"><use href="#i-download" /></svg>Update broker</button></div>
+              <div id="controller-update-status" role="status"></div>
+              <progress id="controller-update-progress" aria-label="Broker update progress" hidden></progress>
+            </div>
+            <div class="panel diagnostic-panel">
+              <div class="section-heading"><div><h2>Development mode</h2><p id="diagnostic-mode" role="status">Loading diagnostics…</p></div><button class="button secondary" id="diagnostic-toggle">Enable for 30 minutes</button></div>
+              <p class="muted">Adds request timings and browser error categories. Stops automatically after 30 minutes or when the companion restarts. Commands, file contents, credentials and private paths are excluded.</p>
+              <div id="diagnostic-health" class="diagnostic-health"></div>
+              <div class="diagnostic-actions"><button class="button primary" id="diagnostic-export"><svg><use href="#i-download" /></svg>Download diagnostic report</button><button class="button secondary" id="diagnostic-refresh">Refresh</button></div>
+              <p id="diagnostic-error" class="inline-error" role="alert" hidden></p>
+            </div>
+            <div class="panel diagnostic-panel"><h2>Recent observations</h2><p class="muted">Activity seen by this local companion. Endpoint journals are separate. Repeated failures are grouped to keep the log readable.</p><div id="diagnostic-events" class="diagnostic-events" aria-live="polite"></div></div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <dialog
+      id="command-dialog"
+      class="command-dialog"
+      aria-labelledby="command-title"
+    >
+      <div class="dialog-heading">
+        <div>
+
+          <h2 id="command-title">Run a command</h2>
+        </div>
+        <button
+          class="icon-button button ghost"
+          data-close="command-dialog"
+          aria-label="Close command composer"
+        >
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <form id="command-form">
+        <div class="dialog-content">
+          <label for="command-target">Run on</label
+          ><select id="command-target" required>
+            <option value="">Choose a device and route</option>
+          </select>
+          <div id="command-identity" class="target-identity muted">
+            Choose a device to see the execution account.
+          </div>
+          <label for="command-mode">Input</label
+          ><select id="command-mode">
+            <option value="script" selected>Command or script</option>
+            <option value="literal">Executable with literal arguments</option>
+          </select>
+          <div id="script-field">
+            <label for="command-script">Command or script</label
+            ><textarea
+              id="command-script"
+              class="code-input"
+              rows="7"
+              spellcheck="false"
+              placeholder="Choose a device, then enter a command…"
+            ></textarea>
+            <details class="info-disclosure"><summary aria-label="Script information" title="Script information"><svg aria-hidden="true"><use href="#i-info" /></svg></summary><div class="info-body"><p id="script-hint" class="form-help"></p></div></details>
+          </div>
+          <div id="arguments-field" hidden>
+            <label for="command-args"
+              >Arguments
+              <span class="label-aside">one argument per line</span></label
+            ><textarea
+              id="command-args"
+              rows="4"
+              spellcheck="false"
+              placeholder="Each line is passed as one argument"
+            ></textarea>
+            <details class="info-disclosure"><summary aria-label="Argument syntax" title="Argument syntax"><svg aria-hidden="true"><use href="#i-info" /></svg></summary><div class="info-body"><p class="form-help">
+              Arguments are passed literally. Blank lines are empty arguments.
+            </p></div></details>
+          </div>
+          <details id="command-settings" class="disclosure">
+            <summary>Execution settings</summary>
+            <div class="disclosure-body">
+              <label for="command-executable" id="executable-label"
+                >Interpreter executable</label
+              ><input
+                id="command-executable"
+                type="text"
+                required
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="Choose a device first"
+              />
+              <div class="form-row">
+                <div>
+                  <label for="command-timeout">Timeout (seconds)</label
+                  ><input
+                    id="command-timeout"
+                    type="number"
+                    min="0.1"
+                    max="3600"
+                    step="0.1"
+                    value="30"
+                    required
+                  />
+                </div>
+                <div>
+                  <label for="command-cwd"
+                    >Working directory
+                    <span class="label-aside">optional</span></label
+                  ><input
+                    id="command-cwd"
+                    type="text"
+                    spellcheck="false"
+                    autocomplete="off"
+                    placeholder="Device default"
+                  />
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="info-disclosure"><summary aria-label="Command execution information" title="Command execution information"><svg aria-hidden="true"><use href="#i-info" /></svg></summary><div class="info-body"><p id="command-route-hint" class="form-help">
+            Output appears when the command finishes. Closing this window does
+            not cancel it.
+          </p></div></details>
+          <div
+            id="command-error"
+            class="inline-error"
+            role="alert"
+            hidden
+          ></div>
+        </div>
+        <div class="dialog-footer">
+          <button
+            class="button secondary"
+            type="button"
+            data-close="command-dialog"
+          >
+            Cancel</button
+          ><button class="button primary" id="command-submit" type="submit">
+            <svg><use href="#i-terminal" /></svg>Run command
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="job-dialog" class="job-dialog" aria-labelledby="job-title">
+      <div class="dialog-heading">
+        <div>
+          <div class="eyebrow">JOB RESULT</div>
+          <h2 id="job-title">Job details</h2>
+        </div>
+        <button
+          class="icon-button button ghost"
+          data-close="job-dialog"
+          aria-label="Close job details"
+        >
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div id="job-detail" class="dialog-content">
+        <p class="muted">Loading job…</p>
+      </div>
+      <div class="dialog-footer">
+        <span id="job-poll-status" class="muted"></span
+        ><button class="button secondary" type="button" data-close="job-dialog">
+          Close</button
+        ><button class="button danger-button" id="cancel-job" hidden>
+          Request cancellation
+        </button>
+      </div>
+    </dialog>
+    <dialog id="device-dialog" class="device-dialog" aria-labelledby="device-detail-title">
+      <div class="dialog-heading">
+        <div><h2 id="device-detail-title">Device</h2><p id="device-detail-route" class="muted"></p></div>
+        <button class="icon-button button ghost" data-close="device-dialog" aria-label="Close device details"><svg><use href="#i-close" /></svg></button>
+      </div>
+      <div class="dialog-content">
+        <p id="device-detail-error" class="inline-error" role="alert" hidden></p>
+        <div id="device-overview"></div>
+        <section class="device-section" aria-labelledby="device-actions-title">
+          <h3 id="device-actions-title" class="sr-only">Actions</h3>
+          <div id="device-primary-actions" class="device-quick-actions"></div>
+          <div id="device-power-actions" class="device-action-grid"></div>
+          <p id="device-action-status" class="job-message" role="status" hidden></p>
+          <div id="device-action-recovery" class="job-message warning" hidden>
+            <p>The reply was lost or uncertain. The original request may have run. Check its retained history before sending another action.</p>
+            <p id="device-recovery-id" class="mono"></p>
+            <div class="device-quick-actions"><button id="device-recover" class="button secondary">Check recent history</button><button id="device-save-reference" class="button secondary">Save recovery reference</button></div>
+          </div>
+        </section>
+        <section class="device-section" aria-labelledby="device-update-title">
+          <div class="device-section-heading"><div class="section-heading-label"><h3 id="device-update-title">Agent</h3><details class="info-disclosure"><summary aria-label="Update information" title="Update information"><svg aria-hidden="true"><use href="#i-info" /></svg></summary><div class="info-body"><p>Updates use the configured signed release. Active work finishes before replacement; the command connection briefly reconnects. The computer stays on.</p><p>The bar follows verified stages, not time remaining. Download percentages use received bytes. Closing this panel does not cancel an accepted update.</p><div id="device-update-info"></div></div></details></div><button id="device-update" class="button primary" disabled><svg aria-hidden="true"><use href="#i-download" /></svg>Update</button></div>
+          <div id="device-update-status" class="update-status" role="status"></div>
+          <div id="device-update-progress" class="update-progress" hidden><progress id="device-update-bar" max="6" aria-label="Agent update progress"></progress></div>
+        </section>
+        <section class="device-section" aria-labelledby="device-notification-heading">
+          <div class="device-section-heading"><div class="section-heading-label"><h3 id="device-notification-heading">Notifications</h3><details class="info-disclosure"><summary aria-label="Notification information" title="Notification information"><svg aria-hidden="true"><use href="#i-info" /></svg></summary><div class="info-body"><p id="device-notification-availability">Checking availability…</p><p>Delivery does not confirm the notification was displayed or read.</p></div></details></div><button id="device-notification-compose" class="button secondary" disabled><svg aria-hidden="true"><use href="#i-bell" /></svg>Notify</button></div>
+          <form id="device-notification-form" hidden>
+            <label for="device-notification-title">Title</label><input id="device-notification-title" maxlength="60" required autocomplete="off" placeholder="A short heading" />
+            <label for="device-notification-message">Message</label><textarea id="device-notification-message" rows="3" maxlength="240" required aria-describedby="device-notification-count device-notification-help" placeholder="Write a message for this device"></textarea>
+            <p id="device-notification-count" class="form-help">0 / 240</p>
+            <details class="info-disclosure"><summary aria-label="Notification privacy information" title="Notification privacy information"><svg aria-hidden="true"><use href="#i-info" /></svg></summary><div class="info-body"><p id="device-notification-help" class="form-help">Shown through this device's notification service. Notification settings may hide the banner. The title and message are retained in job history.</p></div></details>
+            <div class="device-quick-actions"><button type="submit" class="button primary" id="device-notification-send">Send notification</button><button type="button" class="button ghost" id="device-notification-cancel">Cancel</button></div>
+          </form>
+          <p id="device-notification-status" class="job-message" role="status" hidden></p>
+        </section>
+        <section class="device-section" aria-labelledby="device-health-title">
+          <div class="device-section-heading"><div class="section-heading-label"><h3 id="device-health-title">Diagnostics</h3><details class="info-disclosure"><summary aria-label="Diagnostic information" title="Diagnostic information"><svg aria-hidden="true"><use href="#i-info" /></svg></summary><div class="info-body"><p>Read-only system, CPU, memory, storage and network snapshot. Collection creates a retained job under this execution account.</p></div></details></div><button id="device-collect" class="button secondary"><svg aria-hidden="true"><use href="#i-pulse" /></svg>Collect</button></div>
+          <p id="device-diagnostic-time" class="muted"></p><div id="device-diagnostic-result"></div>
+        </section>
+        <section class="device-section" aria-labelledby="device-recent-title">
+          <h3 id="device-recent-title">Recent activity</h3>
+          <div id="device-recent-jobs"></div>
+        </section>
+        <section id="device-wake-section" class="device-section" aria-labelledby="device-wake-title">
+          <div class="device-section-heading"><div class="section-heading-label"><h3 id="device-wake-title">Wake-on-LAN</h3><details class="info-disclosure"><summary aria-label="Wake information" title="Wake information"><svg aria-hidden="true"><use href="#i-info" /></svg></summary><div class="info-body"><p>Requires Ethernet wake in firmware and a controller on the same LAN. Sending a packet does not confirm the device started.</p><p id="device-wake-reason"></p></div></details></div><button id="device-wake-send" class="button secondary"><svg aria-hidden="true"><use href="#i-power" /></svg>Wake</button></div>
+          <details class="disclosure"><summary>Settings</summary><form id="device-wake-form">
+            <div class="form-row"><div><label for="device-wake-mac">Device Ethernet MAC</label><input id="device-wake-mac" placeholder="00:11:22:33:44:55" maxlength="32" autocomplete="off" spellcheck="false" required /></div><div><label for="device-wake-network">Controller's private LAN</label><select id="device-wake-network" required></select></div></div>
+            <div class="device-quick-actions"><button type="submit" class="button secondary" id="device-wake-save">Save wake settings</button><button type="button" class="button ghost" id="device-wake-remove">Remove settings</button></div>
+          </form></details>
+        </section>
+      </div>
+      <div class="dialog-footer"><span id="device-observed-at" class="muted"></span><button class="button secondary" id="device-refresh">Refresh details</button><button class="button secondary" data-close="device-dialog">Close</button></div>
+    </dialog>
+    <dialog id="device-confirm-dialog" class="command-dialog" aria-labelledby="device-confirm-title">
+      <div class="dialog-heading"><h2 id="device-confirm-title">Confirm device action</h2></div>
+      <div class="dialog-content"><p id="device-confirm-target"></p><p id="device-confirm-warning" class="job-message warning"></p><p id="device-confirm-activity" class="form-help"></p></div>
+      <div class="dialog-footer"><button class="button secondary" data-close="device-confirm-dialog" autofocus>Cancel</button><button class="button danger-button" id="device-confirm-send">Confirm</button></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <dialog id="session-gate" aria-labelledby="session-heading">
+      <h2 id="session-heading">Sign in to Tendril</h2>
+      <p id="session-prompt"></p>
+      <button class="button primary" type="button" id="session-sign-in">Sign in</button>
+    </dialog>
+  </body>
+</html>

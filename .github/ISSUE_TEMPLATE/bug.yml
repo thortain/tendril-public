@@ -1,0 +1,23 @@
+name: Behaviour failure
+description: Report a real failure or regression with sanitized evidence.
+body:
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and observed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction and environment
+      description: Include versions, OS and access route; omit secrets and private device identifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and persisted effects
+      description: Record whether work may have executed; do not blindly retry an ambiguous mutation.
+    validations:
+      required: true

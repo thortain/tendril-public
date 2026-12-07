@@ -1,0 +1,29 @@
+name: Development work
+description: Track a bounded implementation, spike or documentation task.
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Intended outcome
+      description: Describe the behaviour or decision this work should establish.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and dependencies
+      description: Link the milestone, required issues and relevant contract.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance evidence
+      description: Specify the meaningful workflow or failure case and the persisted outcome to verify.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Limits and follow-up
+      description: State exclusions and known dependencies without implying they are implemented.
