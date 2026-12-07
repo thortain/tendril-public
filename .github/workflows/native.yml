@@ -1,0 +1,105 @@
+name: Native build and regression checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Source CI is complete without an external controller or private runner.
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.3'
+          cache: true
+      - run: go test ./...
+      - name: Check release publication and interrupted manifest promotion
+        run: python -B scripts/lab/test_release_publication.py
+      - name: Check terminal and listener concurrency
+        if: runner.os == 'Linux'
+        run: go test -race ./internal/broker ./internal/endpoint -run 'Session|Terminal|Pty|PTY|BrokerReadiness|Journal|Receipt|Freshness|Traffic|CompactedRealExecution' -timeout 3m
+      - run: node --test scripts/test-dashboard-reconnect.cjs
+      - run: go vet ./...
+      - name: Build Unix commands
+        if: runner.os != 'Windows'
+        run: go build ./cmd/...
+      - name: Build Windows background and CLI packages
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/build-windows.ps1 -Version "ci-$env:GITHUB_SHA"
+      - name: Verify Windows packaging and version output
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/test-windows-packaging.ps1 -ExpectedVersion "ci-$env:GITHUB_SHA"
+      - name: Install desktop build SDK
+        if: runner.os == 'Windows'
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Verify native management setup and repeated installation
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./desktop/tests/install-permissions.ps1
+          ./desktop/tests/setup-tests.ps1 -SkipCodexRegistration
+          ./desktop/build.ps1 -PackageVersion '0.1.0-preview.204'
+          $env:TENDRIL_MANAGEMENT_PACKAGE = (Join-Path $PWD 'dist/management-0.1.0-preview.204')
+          go test ./internal/broker -run '^TestManagementPackagedBootstrap$' -count=1
+          if ($LASTEXITCODE -ne 0) { throw 'Management bootstrap package drill failed' }
+      - name: Verify Windows task ownership contracts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/lab/task-ownership-test.ps1
+      - name: Build unsigned Android availability companion
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $sdk = $env:ANDROID_HOME
+          if (-not $sdk) { $sdk = $env:ANDROID_SDK_ROOT }
+          if (-not $sdk) { throw 'Android SDK is required for the companion build' }
+          & "$sdk/cmdline-tools/latest/bin/sdkmanager.bat" 'platforms;android-36' 'build-tools;36.1.0'
+          if ($LASTEXITCODE -ne 0) { throw 'Android SDK package setup failed' }
+          ./scripts/android/build-companion.ps1 -SdkRoot $sdk -JdkRoot $env:JAVA_HOME_17_X64
+  lab-drills:
+    timeout-minutes: 20
+    # Live single-host lab rehearsals (the drills that need no special
+    # hardware) run on Ubuntu so protocol/broker/endpoint regressions and
+    # drill bit-rot surface in CI, not only in the dev-host sweep.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.3'
+          cache: true
+      - run: go build -o bin/ ./cmd/...
+      - run: python3 scripts/lab/test-lab-observe.py
+      - name: Drill inventory invariant
+        run: bash scripts/lab/inventory-check.sh
+      - name: Lab drills on the runner network
+        run: |
+          ip=$(ip -4 addr show eth0 | awk '/inet /{print $2}' | cut -d/ -f1)
+          cidr="${ip}/32"
+          export TENDRIL_DRILL_IP="$ip" TENDRIL_DRILL_CIDR="$cidr"
+          bash scripts/lab/lab-hygiene-selftest.sh
+          for d in execution-semantics security-boundaries dashboard-api restore-fencing mcp-stdio identity-lifecycle job-crash-boundary cancellation files-transfer jobs-history retention-sweep terminal-sessions offline-queue transfer-resume termux-uninstall-selector update-release-chain update-live-swap update-rollback; do
+            echo "::group::$d drill"
+            bash "scripts/lab/$d-drill.sh"
+          done
+          if command -v pwsh >/dev/null 2>&1; then
+            echo "::group::execution-semantics PowerShell drill (PosixSmoke)"
+            pwsh -NoProfile -File scripts/lab/execution-semantics-drill.ps1 -PosixSmoke -ListenIP "$ip"
+          else
+            echo "::warning::pwsh unavailable on this runner; PowerShell-side choreography not rehearsed"
+          fi
