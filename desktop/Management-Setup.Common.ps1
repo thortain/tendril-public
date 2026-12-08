@@ -37,6 +37,8 @@ function Invoke-TendrilSetupProcess([string]$Executable, [string[]]$Arguments) {
             # Never echo arbitrary child output or credential-containing config.
             if ($errorText.Contains('MANAGEMENT_NOT_AUTHORIZED')) { throw 'MANAGEMENT_NOT_AUTHORIZED: authorize management pairing for this exact endpoint on its controller, then repeat setup.' }
             if ($errorText.Contains('Unimplemented')) { throw 'CONTROLLER_UPDATE_REQUIRED: the installed controller does not support native management pairing.' }
+            if ($errorText.Contains('CONTROLLER_LINKLOCAL_ONLY')) { throw 'CONTROLLER_LINKLOCAL_ONLY: the controller resolves only to IPv6 link-local addresses. Configure a private IPv4 or loopback address and repeat setup.' }
+            if ($errorText.Contains('CONTROLLER_ADDRESS_REJECTED')) { throw 'CONTROLLER_ADDRESS_REJECTED: the controller resolves to a disallowed address. Check the controller hostname resolves only to private IPv4 or loopback addresses, plus any IPv6 link-local addresses.' }
             throw ('Setup step failed: ' + [IO.Path]::GetFileName($Executable) + ' (exit ' + $p.ExitCode + '). Check permissions, controller reachability and the setup guide; no credential output was printed.')
         }
         return $result

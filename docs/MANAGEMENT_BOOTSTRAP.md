@@ -12,8 +12,21 @@ Update the controller to a release supporting `tendril.v0.Management` first.
 Existing endpoint identities work; no re-enrollment or endpoint binary change is
 required for pairing. The controller's existing private device listener and
 allowed CIDRs carry management gRPC. Its bearer HTTP API remains loopback-only.
-The native client refuses destinations that resolve outside private IPv4 or
-loopback and verifies the pinned CA and TLS server name, with TLS 1.3.
+The native client accepts only private IPv4 or loopback destinations and
+verifies the pinned CA and TLS server name, with TLS 1.3. It ignores IPv6
+link-local answers when the same lookup provides a usable private IPv4 or
+loopback address; it never dials those link-local addresses. Any other
+disallowed answer rejects the entire lookup before connecting, even if private
+addresses are also present.
+
+If setup reports `CONTROLLER_LINKLOCAL_ONLY`, configure the controller hostname
+to resolve to an authorized private IPv4 or loopback address. If it reports
+`CONTROLLER_ADDRESS_REJECTED`, inspect the hostname's resolved addresses and
+remove or correct disallowed answers. The CLI identifies the rejected address;
+the setup script emits a sanitized explanation. Windows can return addresses
+from local name-resolution mechanisms as well as DNS, so a DNS query alone may
+not show the complete answer. These checks do not require disabling IPv6 or
+multicast resolution. Preserve the configured TLS server name and pinned CA.
 
 An already authorized local controller operator grants management pairing for
 an exact enrolled device/route/key:

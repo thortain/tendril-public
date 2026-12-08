@@ -16,6 +16,19 @@ $rejected = $false
 try { $null=Resolve-TendrilEndpointConfig '' 'invalid service command' $endpoint } catch { $rejected=$true }
 Check $rejected 'Malformed service command was accepted'
 
+function Check-SanitizedProcessError([string]$ChildError, [string]$Expected) {
+    $pwsh = Get-Command pwsh -CommandType Application -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source
+    # The test marker verifies that arbitrary child output is never echoed.
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("[Console]::Error.WriteLine('$ChildError'); exit 1"))
+    $message = ''
+    try { $null = Invoke-TendrilSetupProcess $pwsh @('-NoProfile','-NonInteractive','-EncodedCommand',$encoded) } catch { $message = $_.Exception.Message }
+    Check ($message.Contains($Expected)) ('Missing setup diagnostic: ' + $Expected)
+    Check (-not $message.Contains('sensitive-marker')) 'Arbitrary process output was exposed'
+}
+Check-SanitizedProcessError 'CONTROLLER_LINKLOCAL_ONLY sensitive-marker' 'CONTROLLER_LINKLOCAL_ONLY:'
+Check-SanitizedProcessError 'CONTROLLER_ADDRESS_REJECTED sensitive-marker' 'CONTROLLER_ADDRESS_REJECTED:'
+Check-SanitizedProcessError 'unrelated sensitive-marker' 'Setup step failed:'
+
 if ($SkipCodexRegistration) { Write-Output 'Setup discovery checks passed; Codex CLI registration was not tested.'; return }
 
 if (-not $CodexExecutable) { $CodexExecutable = (Get-Command codex -CommandType Application -ErrorAction Stop).Source }

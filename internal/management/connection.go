@@ -6,6 +6,7 @@ import (
 	"crypto/x509"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"os"
 	"path/filepath"
@@ -34,25 +35,41 @@ type Identity struct {
 }
 
 func PrivateDial(ctx context.Context, address string) (net.Conn, error) {
+	return privateDial(ctx, address, net.DefaultResolver.LookupIPAddr, (&net.Dialer{}).DialContext)
+}
+
+// Resolve and validate the complete answer before dialing. IPv6 link-local
+// addresses are unusable for this transport and are ignored, but every other
+// disallowed address still rejects the answer rather than weakening the
+// private-network boundary for mixed public/private DNS results.
+func privateDial(ctx context.Context, address string, lookup func(context.Context, string) ([]net.IPAddr, error), dial func(context.Context, string, string) (net.Conn, error)) (net.Conn, error) {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {
 		return nil, err
 	}
-	ips, err := net.DefaultResolver.LookupIPAddr(ctx, host)
+	ips, err := lookup(ctx, host)
 	if err != nil {
 		return nil, err
 	}
 	if len(ips) == 0 {
 		return nil, errors.New("controller address has no IPs")
 	}
+	allowed := make([]net.IPAddr, 0, len(ips))
 	for _, a := range ips {
-		if !a.IP.IsLoopback() && (a.IP.To4() == nil || !a.IP.IsPrivate()) {
-			return nil, errors.New("controller must resolve entirely to private IPv4 or loopback addresses")
+		if a.IP.To4() == nil && a.IP.IsLinkLocalUnicast() {
+			continue
 		}
+		if !a.IP.IsLoopback() && (a.IP.To4() == nil || !a.IP.IsPrivate()) {
+			return nil, fmt.Errorf("CONTROLLER_ADDRESS_REJECTED: controller resolved to disallowed address %s; only private IPv4 or loopback addresses are permitted", a.String())
+		}
+		allowed = append(allowed, a)
 	}
-	for _, a := range ips {
+	if len(allowed) == 0 {
+		return nil, errors.New("CONTROLLER_LINKLOCAL_ONLY: controller resolved only to IPv6 link-local addresses; configure a private IPv4 or loopback address")
+	}
+	for _, a := range allowed {
 		var c net.Conn
-		c, err = (&net.Dialer{}).DialContext(ctx, "tcp", net.JoinHostPort(a.IP.String(), port))
+		c, err = dial(ctx, "tcp", net.JoinHostPort(a.IP.String(), port))
 		if err == nil {
 			return c, nil
 		}
