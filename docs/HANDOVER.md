@@ -2,6 +2,17 @@
 
 > Historical record: earlier issue numbers refer to prior development and are not links to a current public tracker.
 
+## Management address resolution
+
+The management dialer now skips IPv6 link-local answers while retaining the
+fail-closed check for every other disallowed address in a mixed lookup. An
+all-link-local result and rejected addresses produce actionable diagnostics;
+the Windows setup script maps them without exposing arbitrary process output.
+Mixed-address and denial regressions, management transport and isolated Windows
+setup checks passed. A locally built candidate completed installed pairing and
+the receiving harness's MCP health check. Publication and wider qualification
+remain separate release steps.
+
 ## Co-located Windows update managers (#13, #183; PR #206)
 
 A Windows controller and endpoint can use separate installation-manager service

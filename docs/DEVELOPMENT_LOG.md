@@ -4,6 +4,16 @@
 
 Record meaningful product changes, their issues, observed evidence and remaining limitations. Deployment-specific identifiers and personal operational history are excluded. GitHub owns current work status.
 
+## 2026-12-08 - Management address resolution
+
+Management setup could reject a controller hostname that resolved to private
+IPv4 alongside unusable IPv6 link-local addresses. The dialer now skips only
+those link-local IPv6 answers and validates all remaining answers before any
+connection; other public or unsupported answers remain fail-closed. Focused
+resolution, fallback and rejection tests, sanitized setup errors and a packaged
+setup drill passed. A local candidate also completed installed pairing and a
+receiving harness MCP health check. Release publication remains separate.
+
 ## 2026-12-03 - Separate co-located Windows update managers (#13, #183)
 
 Allow an endpoint installation manager to use its own fixed service name when a
